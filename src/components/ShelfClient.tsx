@@ -717,13 +717,7 @@ function ShelvesField({
             ref={inputRef}
             id="shelves-filter"
             type="text"
-            placeholder={
-              selected.length === userShelves.length
-                ? ''
-                : selected.length
-                  ? 'Add another shelf'
-                  : 'Select multiple shelves'
-            }
+            placeholder={selected.length ? '' : 'Select multiple shelves'}
             autoComplete="off"
             role="combobox"
             aria-autocomplete="list"
