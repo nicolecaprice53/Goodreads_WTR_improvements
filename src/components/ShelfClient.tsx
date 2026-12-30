@@ -436,6 +436,16 @@ function StarSlider({ value, onChange }: { value: number; onChange: (value: numb
           'Any rating'
         )}
       </span>
+      {value > 0 && (
+        <button
+          type="button"
+          className="star-slider-reset"
+          aria-label="Reset minimum rating to any"
+          onClick={() => onChange(0)}
+        >
+          <Icon name="close" size={16} />
+        </button>
+      )}
     </div>
   )
 }
@@ -597,7 +607,7 @@ function ShelvesField({
     <div className="field-label author-field shelves-field">
       <label htmlFor="shelves-filter">Mutual Shelves</label>
       <p className="field-help" id="shelves-filter-help">
-        Show books that are also on your custom shelves
+        Only show books that are on your custom shelves
       </p>
       <div className="shelf-combo">
         <div

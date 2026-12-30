@@ -948,6 +948,25 @@
   font-weight: 600;
 }
 
+.star-slider-reset {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  margin-left: -8px;
+  flex: 0 0 auto;
+  place-items: center;
+  color: var(--text-muted);
+  background: transparent;
+  border: 1px solid var(--field-line);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.star-slider-reset:hover {
+  color: var(--text);
+  background: var(--sheet-hover);
+}
+
 .apply-bar {
   padding: 13px 24px 20px;
   background: var(--apply-bar);
