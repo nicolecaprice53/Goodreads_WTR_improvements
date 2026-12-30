@@ -330,6 +330,28 @@ const emptyFilters: Filters = {
   rating: 0,
 }
 
+// Each genre and shelf counts once, plus one for each other filter that is set
+const countFilters = (filters: Filters) =>
+  filters.genres.length +
+  filters.shelves.length +
+  Number(Boolean(filters.author)) +
+  Number(Boolean(filters.yearFrom || filters.yearTo)) +
+  Number(Boolean(filters.pagesFrom || filters.pagesTo)) +
+  Number(Boolean(filters.rating))
+
+const matchesFilters = (book: ShelfBook, filters: Filters) => {
+  const authorMatches = book.author.toLowerCase().includes(filters.author.toLowerCase())
+  const genresMatch =
+    filters.genres.length === 0 || filters.genres.every((genre) => book.genres.includes(genre))
+  const yearMatches =
+    (!filters.yearFrom || (book.year ?? 0) >= Number(filters.yearFrom)) &&
+    (!filters.yearTo || (book.year ?? Number.POSITIVE_INFINITY) <= Number(filters.yearTo))
+  const pagesMatch =
+    (!filters.pagesFrom || (book.pages ?? 0) >= Number(filters.pagesFrom)) &&
+    (!filters.pagesTo || (book.pages ?? Number.POSITIVE_INFINITY) <= Number(filters.pagesTo))
+  return authorMatches && genresMatch && yearMatches && pagesMatch && book.rating >= filters.rating
+}
+
 const starPath =
   'M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z'
 
@@ -706,15 +728,19 @@ function ShelvesField({
 function FilterSheet({
   initial,
   authors,
+  books,
   onApply,
   onClose,
 }: {
   initial: Filters
+  books: ShelfBook[]
   authors: string[]
   onApply: (filters: Filters) => void
   onClose: () => void
 }) {
   const [draft, setDraft] = useState<Filters>(initial)
+  const draftCount = countFilters(draft)
+  const resultCount = books.filter((book) => matchesFilters(book, draft)).length
 
   const toggleGenre = (genre: string) =>
     setDraft((current) => ({
@@ -733,8 +759,17 @@ function FilterSheet({
             Close
           </button>
           <h2 id="filter-title">Filter By</h2>
-          <button className="clear-button" onClick={() => setDraft(emptyFilters)}>
-            Clear
+          <button
+            className="clear-button"
+            disabled={draftCount === 0}
+            aria-label={draftCount ? `Clear ${draftCount} filters` : 'Clear filters'}
+            onClick={() => {
+              // Clear takes effect on the shelf right away, so Close keeps it
+              setDraft(emptyFilters)
+              onApply(emptyFilters)
+            }}
+          >
+            {draftCount ? `Clear (${draftCount})` : 'Clear'}
           </button>
         </header>
 
@@ -836,7 +871,7 @@ function FilterSheet({
               onClose()
             }}
           >
-            Show results
+            Show {resultCount} {resultCount === 1 ? 'book' : 'books'}
           </button>
         </div>
       </section>
@@ -867,13 +902,7 @@ export default function ShelfClient({ books }: { books: ShelfBook[] }) {
     setTheme(next)
   }
 
-  const activeFilterCount =
-    filters.genres.length +
-    filters.shelves.length +
-    Number(Boolean(filters.author)) +
-    Number(Boolean(filters.yearFrom || filters.yearTo)) +
-    Number(Boolean(filters.pagesFrom || filters.pagesTo)) +
-    Number(Boolean(filters.rating))
+  const activeFilterCount = countFilters(filters)
 
   const authors = useMemo(
     () => [...new Set(books.map((book) => book.author))].sort((a, b) => a.localeCompare(b)),
@@ -881,18 +910,7 @@ export default function ShelfClient({ books }: { books: ShelfBook[] }) {
   )
 
   const visibleBooks = useMemo(() => {
-    let result = books.filter((book) => {
-      const authorMatches = book.author.toLowerCase().includes(filters.author.toLowerCase())
-      const genresMatch =
-        filters.genres.length === 0 || filters.genres.every((genre) => book.genres.includes(genre))
-      const yearMatches =
-        (!filters.yearFrom || (book.year ?? 0) >= Number(filters.yearFrom)) &&
-        (!filters.yearTo || (book.year ?? Number.POSITIVE_INFINITY) <= Number(filters.yearTo))
-      const pagesMatch =
-        (!filters.pagesFrom || (book.pages ?? 0) >= Number(filters.pagesFrom)) &&
-        (!filters.pagesTo || (book.pages ?? Number.POSITIVE_INFINITY) <= Number(filters.pagesTo))
-      return authorMatches && genresMatch && yearMatches && pagesMatch && book.rating >= filters.rating
-    })
+    let result = books.filter((book) => matchesFilters(book, filters))
 
     result = [...result].sort((a, b) => {
       if (sort === 'Title') return a.title.localeCompare(b.title)
@@ -1000,6 +1018,7 @@ export default function ShelfClient({ books }: { books: ShelfBook[] }) {
       {sheet === 'filter' && (
         <FilterSheet
           initial={filters}
+          books={books}
           authors={authors}
           onApply={setFilters}
           onClose={() => setSheet(null)}
