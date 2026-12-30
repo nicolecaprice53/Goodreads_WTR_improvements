@@ -317,6 +317,7 @@ type Filters = {
   pagesFrom: string
   pagesTo: string
   rating: number
+  genreMatch: 'all' | 'any'
 }
 
 const emptyFilters: Filters = {
@@ -328,7 +329,14 @@ const emptyFilters: Filters = {
   pagesFrom: '',
   pagesTo: '',
   rating: 0,
+  genreMatch: 'all',
 }
+
+// Clearing removes every filter but keeps the reader's any/all genre choice
+const clearedFilters = (filters: Filters): Filters => ({
+  ...emptyFilters,
+  genreMatch: filters.genreMatch,
+})
 
 // Each genre and shelf counts once, plus one for each other filter that is set
 const countFilters = (filters: Filters) =>
@@ -342,7 +350,10 @@ const countFilters = (filters: Filters) =>
 const matchesFilters = (book: ShelfBook, filters: Filters) => {
   const authorMatches = book.author.toLowerCase().includes(filters.author.toLowerCase())
   const genresMatch =
-    filters.genres.length === 0 || filters.genres.every((genre) => book.genres.includes(genre))
+    filters.genres.length === 0 ||
+    (filters.genreMatch === 'any'
+      ? filters.genres.some((genre) => book.genres.includes(genre))
+      : filters.genres.every((genre) => book.genres.includes(genre)))
   const yearMatches =
     (!filters.yearFrom || (book.year ?? 0) >= Number(filters.yearFrom)) &&
     (!filters.yearTo || (book.year ?? Number.POSITIVE_INFINITY) <= Number(filters.yearTo))
@@ -765,8 +776,9 @@ function FilterSheet({
             aria-label={draftCount ? `Clear ${draftCount} filters` : 'Clear filters'}
             onClick={() => {
               // Clear takes effect on the shelf right away, so Close keeps it
-              setDraft(emptyFilters)
-              onApply(emptyFilters)
+              const cleared = clearedFilters(draft)
+              setDraft(cleared)
+              onApply(cleared)
             }}
           >
             {draftCount ? `Clear (${draftCount})` : 'Clear'}
@@ -776,6 +788,20 @@ function FilterSheet({
         <div className="filter-content">
           <fieldset>
             <legend>Genre</legend>
+            {draft.genres.length >= 2 && (
+              <div className="genre-match" role="group" aria-label="Match genres">
+                {(['any', 'all'] as const).map((match) => (
+                  <button
+                    type="button"
+                    key={match}
+                    aria-pressed={draft.genreMatch === match}
+                    onClick={() => setDraft((current) => ({ ...current, genreMatch: match }))}
+                  >
+                    {match === 'any' ? 'Any' : 'All'}
+                  </button>
+                ))}
+              </div>
+            )}
             <div className="genre-grid">
               {genreOptions.map((genre) => (
                 <label className="check-label" key={genre}>
@@ -997,7 +1023,7 @@ export default function ShelfClient({ books }: { books: ShelfBook[] }) {
               <div className="empty-book">WTR</div>
               <h2>No books found</h2>
               <p>Try clearing a filter to see more of your shelf.</p>
-              <button onClick={() => setFilters(emptyFilters)}>Clear all filters</button>
+              <button onClick={() => setFilters(clearedFilters)}>Clear all filters</button>
             </div>
           )}
         </section>
