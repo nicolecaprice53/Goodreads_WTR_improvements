@@ -225,6 +225,40 @@
   background: var(--bar-hover);
 }
 
+.filter-summary {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: baseline;
+  margin-right: 18px;
+}
+
+.filter-summary .label {
+  flex: 0 0 auto;
+}
+
+.filter-summary-value {
+  position: relative;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.filter-summary-more {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.control-row strong.filter-summary-measure {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  white-space: nowrap;
+}
+
 .filter-icon {
   position: relative;
   display: inline-flex;

@@ -3,6 +3,7 @@
 import Image from 'next/image'
 import {
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -346,6 +347,59 @@ const countFilters = (filters: Filters) =>
   Number(Boolean(filters.yearFrom || filters.yearTo)) +
   Number(Boolean(filters.pagesFrom || filters.pagesTo)) +
   Number(Boolean(filters.rating))
+
+// Filter types that are set, in the order the filter sheet lists them
+const filterNames = (filters: Filters) =>
+  [
+    filters.genres.length > 0 && 'Genre',
+    filters.rating > 0 && 'Rating',
+    Boolean(filters.pagesFrom || filters.pagesTo) && 'Pages',
+    filters.shelves.length > 0 && 'Shelves',
+    Boolean(filters.author) && 'Author',
+    Boolean(filters.yearFrom || filters.yearTo) && 'Year',
+  ].filter((name): name is string => Boolean(name))
+
+// Names as many filters as fit on one line, then "+N" for the rest
+function FilterSummary({ names }: { names: string[] }) {
+  const valueRef = useRef<HTMLSpanElement>(null)
+  const measureRef = useRef<HTMLElement>(null)
+  const [shown, setShown] = useState(names.length)
+  const key = names.join('|')
+
+  useLayoutEffect(() => {
+    const value = valueRef.current
+    const measure = measureRef.current
+    if (!value || !measure) return
+    const fit = () => {
+      const available = value.clientWidth
+      let count = names.length
+      while (count > 1) {
+        const rest = names.length - count
+        measure.textContent = names.slice(0, count).join(', ') + (rest ? ` +${rest}` : '')
+        if (measure.offsetWidth <= available) break
+        count -= 1
+      }
+      setShown(count)
+    }
+    fit()
+    const observer = new ResizeObserver(fit)
+    observer.observe(value)
+    return () => observer.disconnect()
+    // names is captured through key so a new array with the same names doesn't refit
+  }, [key])
+
+  const rest = names.length - Math.min(shown, names.length)
+  return (
+    <span className="filter-summary">
+      <span className="label">Filtered by:</span>
+      <span className="filter-summary-value" ref={valueRef}>
+        <strong>{names.length ? names.slice(0, names.length - rest).join(', ') : 'None'}</strong>
+        {rest > 0 && <span className="filter-summary-more"> +{rest}</span>}
+        <strong className="filter-summary-measure" ref={measureRef} aria-hidden="true" />
+      </span>
+    </span>
+  )
+}
 
 const matchesFilters = (book: ShelfBook, filters: Filters) => {
   const authorMatches = book.author.toLowerCase().includes(filters.author.toLowerCase())
@@ -961,11 +1015,12 @@ export default function ShelfClient({ books }: { books: ShelfBook[] }) {
         </header>
 
         <div className="controls">
-          <button className="control-row filter-row" onClick={() => setSheet('filter')}>
-            <span>
-              <span className="label">Filtered by:</span>
-              <strong>{activeFilterCount ? `${activeFilterCount} selected` : 'None'}</strong>
-            </span>
+          <button
+            className="control-row filter-row"
+            aria-label={`Filtered by: ${filterNames(filters).join(', ') || 'none'}`}
+            onClick={() => setSheet('filter')}
+          >
+            <FilterSummary names={filterNames(filters)} />
             <span className="filter-icon">
               <Icon name="filter" size={21} />
               {activeFilterCount > 0 && <span className="filter-count">{activeFilterCount}</span>}
