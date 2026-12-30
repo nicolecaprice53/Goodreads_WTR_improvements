@@ -541,7 +541,7 @@ function AuthorField({
 }
 
 // Prototype: stands in for the user's own shelves, and every book is on all of them
-const userShelves = ['owned', 'library', 'spotify']
+const userShelves = ['owned', 'library', 'book-club']
 
 function ShelvesField({
   selected,
@@ -560,6 +560,7 @@ function ShelvesField({
     .filter((shelf) => !selected.includes(shelf) && shelf.includes(search))
     .sort((a, b) => Number(!a.startsWith(search)) - Number(!b.startsWith(search)))
   const showList = open && (suggestions.length > 0 || search !== '')
+  const unselected = userShelves.filter((shelf) => !selected.includes(shelf))
 
   const add = (shelf: string) => {
     onChange([...selected, shelf])
@@ -595,70 +596,98 @@ function ShelvesField({
   return (
     <div className="field-label author-field shelves-field">
       <label htmlFor="shelves-filter">Mutual Shelves</label>
-      <div
-        className="shelf-input"
-        onClick={() => inputRef.current?.focus()}
-      >
-        {selected.map((shelf) => (
-          <span className="shelf-chip" key={shelf}>
-            {shelf}
+      <p className="field-help" id="shelves-filter-help">
+        Show books that are also on your custom shelves
+      </p>
+      <div className="shelf-combo">
+        <div
+          className="shelf-input"
+          onClick={() => inputRef.current?.focus()}
+        >
+          {selected.map((shelf) => (
+            <span className="shelf-chip" key={shelf}>
+              {shelf}
+              <button
+                type="button"
+                aria-label={`Remove ${shelf} shelf filter`}
+                onClick={(event) => {
+                  event.stopPropagation()
+                  remove(shelf)
+                }}
+              >
+                <Icon name="close" size={14} />
+              </button>
+            </span>
+          ))}
+          <input
+            ref={inputRef}
+            id="shelves-filter"
+            type="text"
+            placeholder={
+              selected.length === userShelves.length
+                ? ''
+                : selected.length
+                  ? 'Add another shelf'
+                  : 'Select multiple shelves'
+            }
+            autoComplete="off"
+            aria-describedby="shelves-filter-help"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded={showList}
+            aria-controls="shelf-suggestions"
+            aria-activedescendant={highlighted >= 0 ? `shelf-suggestion-${highlighted}` : undefined}
+            value={query}
+            onChange={(event) => {
+              setQuery(event.target.value)
+              setOpen(true)
+              setHighlighted(-1)
+            }}
+            onFocus={() => setOpen(true)}
+            onBlur={() => setOpen(false)}
+            onKeyDown={onKeyDown}
+          />
+        </div>
+        {showList && (
+          <ul className="author-suggestions" id="shelf-suggestions" role="listbox">
+            {suggestions.length ? (
+              suggestions.map((shelf, index) => (
+                <li
+                  key={shelf}
+                  id={`shelf-suggestion-${index}`}
+                  role="option"
+                  aria-selected={index === highlighted}
+                  className={index === highlighted ? 'highlighted' : ''}
+                  onMouseDown={(event) => {
+                    event.preventDefault()
+                    add(shelf)
+                  }}
+                  onMouseEnter={() => setHighlighted(index)}
+                >
+                  {shelf}
+                </li>
+              ))
+            ) : (
+              <li className="no-match">No shelves match “{query.trim()}”</li>
+            )}
+          </ul>
+        )}
+      </div>
+      {unselected.length > 0 && (
+        <div className="shelf-picks">
+          <span>Your shelves:</span>
+          {unselected.map((shelf) => (
             <button
               type="button"
-              aria-label={`Remove ${shelf} shelf filter`}
-              onClick={(event) => {
-                event.stopPropagation()
-                remove(shelf)
-              }}
+              className="shelf-pick"
+              key={shelf}
+              aria-label={`Add ${shelf} shelf filter`}
+              onClick={() => add(shelf)}
             >
-              <Icon name="close" size={14} />
+              + {shelf}
             </button>
-          </span>
-        ))}
-        <input
-          ref={inputRef}
-          id="shelves-filter"
-          type="text"
-          placeholder={selected.length ? '' : 'Select multiple shelves'}
-          autoComplete="off"
-          role="combobox"
-          aria-autocomplete="list"
-          aria-expanded={showList}
-          aria-controls="shelf-suggestions"
-          aria-activedescendant={highlighted >= 0 ? `shelf-suggestion-${highlighted}` : undefined}
-          value={query}
-          onChange={(event) => {
-            setQuery(event.target.value)
-            setOpen(true)
-            setHighlighted(-1)
-          }}
-          onFocus={() => setOpen(true)}
-          onBlur={() => setOpen(false)}
-          onKeyDown={onKeyDown}
-        />
-      </div>
-      {showList && (
-        <ul className="author-suggestions" id="shelf-suggestions" role="listbox">
-          {suggestions.length ? (
-            suggestions.map((shelf, index) => (
-              <li
-                key={shelf}
-                id={`shelf-suggestion-${index}`}
-                role="option"
-                aria-selected={index === highlighted}
-                className={index === highlighted ? 'highlighted' : ''}
-                onMouseDown={(event) => {
-                  event.preventDefault()
-                  add(shelf)
-                }}
-                onMouseEnter={() => setHighlighted(index)}
-              >
-                {shelf}
-              </li>
-            ))
-          ) : (
-            <li className="no-match">No shelves match “{query.trim()}”</li>
-          )}
-        </ul>
+          ))}
+        </div>
       )}
     </div>
   )

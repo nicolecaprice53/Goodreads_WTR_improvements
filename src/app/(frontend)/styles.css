@@ -757,6 +757,46 @@
   cursor: default;
 }
 
+.field-help {
+  margin: 6px 0 0;
+  color: var(--text-review);
+  font-family: 'Libre Franklin', Arial, sans-serif;
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.shelf-combo {
+  position: relative;
+}
+
+.shelf-picks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  color: var(--text-muted);
+  font-family: 'Libre Franklin', Arial, sans-serif;
+  font-size: 0.75rem;
+}
+
+.shelf-pick {
+  height: 30px;
+  padding: 0 12px;
+  color: var(--accent);
+  background: var(--field);
+  border: 1px solid var(--empty-button-line);
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.shelf-pick:hover {
+  background: var(--sheet-hover);
+}
+
 .shelf-input {
   display: flex;
   flex-wrap: wrap;
