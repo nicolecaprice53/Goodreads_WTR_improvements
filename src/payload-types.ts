@@ -315,6 +315,7 @@ export interface Book {
     | {
         name: string;
         rating: number;
+        ratedAt?: string | null;
         profilePhoto?: (string | null) | Media;
         review?: string | null;
         id?: string | null;
@@ -539,6 +540,7 @@ export interface BooksSelect<T extends boolean = true> {
     | {
         name?: T;
         rating?: T;
+        ratedAt?: T;
         profilePhoto?: T;
         review?: T;
         id?: T;
