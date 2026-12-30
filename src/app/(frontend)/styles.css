@@ -17,11 +17,6 @@
   --circle-bg: #23251f;
   --circle-line: #41443a;
   --circle-hover: #34372e;
-  --menu-bg: #f7f4ec;
-  --menu-text: #29261f;
-  --menu-line: #d2cabe;
-  --menu-divider: #ded8cd;
-  --menu-hover: #ece7db;
   --text-strong: #fffdf7;
   --text: #f5f2eb;
   --text-soft: #ddd9d2;
@@ -73,10 +68,6 @@
   --circle-bg: #ffffff;
   --circle-line: #d6d1c6;
   --circle-hover: #f0ede6;
-  --menu-bg: #ffffff;
-  --menu-line: #ddd8cd;
-  --menu-divider: #ebe7df;
-  --menu-hover: #f4f1ea;
   --text-strong: #1d1915;
   --text: #2a251f;
   --text-soft: #4b453e;
@@ -189,43 +180,6 @@
 
 .circle-button:active {
   transform: scale(0.95);
-}
-
-.menu-anchor {
-  position: relative;
-}
-
-.quick-menu {
-  position: absolute;
-  z-index: 40;
-  top: 52px;
-  right: 0;
-  width: 174px;
-  overflow: hidden;
-  color: var(--menu-text);
-  background: var(--menu-bg);
-  border: 1px solid var(--menu-line);
-  border-radius: 12px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
-}
-
-.quick-menu button {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  gap: 10px;
-  padding: 13px 15px;
-  border-bottom: 1px solid var(--menu-divider);
-  font-size: 0.88rem;
-  text-align: left;
-}
-
-.quick-menu button:last-child {
-  border-bottom: 0;
-}
-
-.quick-menu button:hover {
-  background: var(--menu-hover);
 }
 
 .controls {
@@ -684,14 +638,15 @@
   font-size: 1rem;
 }
 
-.filter-content fieldset {
-  position: relative;
+.genre-legend {
+  display: flex;
+  width: 100%;
+  min-height: 36px;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .genre-match {
-  position: absolute;
-  top: -7px;
-  right: 0;
   display: inline-flex;
   padding: 3px;
   background: var(--field);
@@ -719,7 +674,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 13px 10px;
-  margin-top: 15px;
+  margin-top: 8px;
 }
 
 .check-label {
@@ -805,14 +760,6 @@
 .author-suggestions li.no-match {
   color: var(--text-faint);
   cursor: default;
-}
-
-.field-help {
-  margin: 6px 0 0;
-  color: var(--text-review);
-  font-family: 'Libre Franklin', Arial, sans-serif;
-  font-size: 0.75rem;
-  line-height: 1.45;
 }
 
 .shelf-combo {
@@ -1002,7 +949,6 @@
   display: grid;
   width: 32px;
   height: 32px;
-  margin-left: -8px;
   flex: 0 0 auto;
   place-items: center;
   color: var(--text-muted);

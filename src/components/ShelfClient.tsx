@@ -639,9 +639,6 @@ function ShelvesField({
   return (
     <div className="field-label author-field shelves-field">
       <label htmlFor="shelves-filter">Mutual Shelves</label>
-      <p className="field-help" id="shelves-filter-help">
-        Only show books that are on your custom shelves
-      </p>
       <div className="shelf-combo">
         <div
           className="shelf-input"
@@ -674,7 +671,6 @@ function ShelvesField({
                   : 'Select multiple shelves'
             }
             autoComplete="off"
-            aria-describedby="shelves-filter-help"
             role="combobox"
             aria-autocomplete="list"
             aria-expanded={showList}
@@ -786,22 +782,24 @@ function FilterSheet({
         </header>
 
         <div className="filter-content">
-          <fieldset>
-            <legend>Genre</legend>
-            {draft.genres.length >= 2 && (
-              <div className="genre-match" role="group" aria-label="Match genres">
-                {(['any', 'all'] as const).map((match) => (
-                  <button
-                    type="button"
-                    key={match}
-                    aria-pressed={draft.genreMatch === match}
-                    onClick={() => setDraft((current) => ({ ...current, genreMatch: match }))}
-                  >
-                    {match === 'any' ? 'Any' : 'All'}
-                  </button>
-                ))}
-              </div>
-            )}
+          <fieldset aria-labelledby="genre-legend-label">
+            <legend className="genre-legend">
+              <span id="genre-legend-label">Genre</span>
+              {draft.genres.length >= 2 && (
+                <span className="genre-match" role="group" aria-label="Match genres">
+                  {(['any', 'all'] as const).map((match) => (
+                    <button
+                      type="button"
+                      key={match}
+                      aria-pressed={draft.genreMatch === match}
+                      onClick={() => setDraft((current) => ({ ...current, genreMatch: match }))}
+                    >
+                      {match === 'any' ? 'Any' : 'All'}
+                    </button>
+                  ))}
+                </span>
+              )}
+            </legend>
             <div className="genre-grid">
               {genreOptions.map((genre) => (
                 <label className="check-label" key={genre}>
@@ -911,7 +909,6 @@ export default function ShelfClient({ books }: { books: ShelfBook[] }) {
   const [filters, setFilters] = useState<Filters>(emptyFilters)
   const [sheet, setSheet] = useState<'sort' | 'filter' | null>(null)
   const [friendsBook, setFriendsBook] = useState<ShelfBook | null>(null)
-  const [menuOpen, setMenuOpen] = useState(false)
   const [theme, setTheme] = useState<Theme>('dark')
 
   // The layout's inline script has already applied the theme; mirror it into state
@@ -958,36 +955,9 @@ export default function ShelfClient({ books }: { books: ShelfBook[] }) {
             <Icon name="back" size={30} />
           </button>
           <h1>Want to Read</h1>
-          <div className="menu-anchor">
-            <button
-              className="circle-button"
-              aria-label="Shelf options"
-              aria-expanded={menuOpen}
-              onClick={() => setMenuOpen((open) => !open)}
-            >
-              <Icon name="more" size={28} />
-            </button>
-            {menuOpen && (
-              <div className="quick-menu">
-                <button
-                  onClick={() => {
-                    setSheet('sort')
-                    setMenuOpen(false)
-                  }}
-                >
-                  <Icon name="sort" size={19} /> Sort books
-                </button>
-                <button
-                  onClick={() => {
-                    setSheet('filter')
-                    setMenuOpen(false)
-                  }}
-                >
-                  <Icon name="filter" size={18} /> Filter shelf
-                </button>
-              </div>
-            )}
-          </div>
+          <button className="circle-button" aria-label="Shelf options">
+            <Icon name="more" size={28} />
+          </button>
         </header>
 
         <div className="controls">
